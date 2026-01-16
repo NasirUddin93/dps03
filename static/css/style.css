@@ -1,0 +1,42 @@
+body {
+    font-family: 'Arial', sans-serif;
+}
+
+input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+}
+
+/* Loading animation */
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255,255,255,.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+
+/* subtle focus ring for accessible keyboard navigation */
+:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(99,102,241,0.12); /* indigo-500 @ 12% */
+  border-radius: 0.5rem;
+}
+
+/* smooth button press */
+button:active {
+  transform: translateY(1px);
+}
+
+/* fix svg inside circle */
+#meter svg { transform: rotate(-90deg); }
+
+/* make the meter path transition smooth */
+.circle { transition: stroke-dasharray 0.6s ease, stroke 0.3s ease; }

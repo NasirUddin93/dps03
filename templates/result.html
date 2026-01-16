@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Prediction Result</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen flex items-center justify-center">
+
+  <div class="max-w-2xl w-full px-4">
+    <div class="bg-white rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-2xl font-bold">Prediction Result</h2>
+          <p class="text-sm text-slate-500">Summary of the prediction and recommendations</p>
+        </div>
+        <div class="text-right">
+          <a href="/" class="text-sm text-indigo-600 hover:underline">← New Prediction</a>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+        <!-- Visual meter -->
+        <div class="flex flex-col items-center bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-sm">
+          <div id="meter" class="w-44 h-44 rounded-full grid place-items-center bg-white shadow-inner relative">
+            <!-- circle progress (inner) -->
+            <svg viewBox="0 0 36 36" class="w-40 h-40">
+              <path class="circle-bg" d="M18 2.0845
+                  a 15.9155 15.9155 0 0 1 0 31.831
+                  a 15.9155 15.9155 0 0 1 0 -31.831" stroke="#e6e6e6" stroke-width="2.5" fill="none" />
+              <path id="meterPath" class="circle" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" fill="none"
+                d="M18 2.0845
+                  a 15.9155 15.9155 0 0 1 0 31.831
+                  a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0,100" />
+            </svg>
+            <div class="absolute text-center">
+              <div id="meterPct" class="text-3xl font-extrabold text-slate-800">0%</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Confidence</div>
+            </div>
+          </div>
+
+          <!-- risk badge -->
+          <div id="riskBadge"
+            class="mt-4 px-6 py-2 rounded-full text-white font-bold text-sm shadow-md uppercase tracking-wide">Risk
+            Level</div>
+
+          <div class="mt-6 w-full text-center border-t border-slate-200 pt-4">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-tighter">Status</span>
+            <div class="text-lg font-bold {{ 'text-rose-600' if result == 'High Risk' else 'text-emerald-600' }}">{{
+              result }}</div>
+          </div>
+        </div>
+
+        <!-- details -->
+        <div class="md:col-span-2 space-y-6">
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+            <h3 class="text-sm font-bold text-indigo-600 uppercase tracking-widest mb-3">Patient Summary</h3>
+            <div class="grid grid-cols-2 gap-4 text-sm">
+              <div class="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                <span class="block text-xs text-slate-400 font-medium">Age</span>
+                <span class="text-base font-bold text-slate-800">{{ request.form.get('age', '—') }} years</span>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                <span class="block text-xs text-slate-400 font-medium">Glucose</span>
+                <span class="text-base font-bold text-slate-800">{{ request.form.get('glucose', '—') }} mg/dL</span>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                <span class="block text-xs text-slate-400 font-medium">Blood Pressure</span>
+                <span class="text-base font-bold text-slate-800">{{ request.form.get('blood_pressure', '—') }}
+                  mmHg</span>
+              </div>
+              <div class="bg-indigo-600 p-3 rounded-xl shadow-md text-white">
+                <span class="block text-xs text-indigo-200 font-medium">Prediction</span>
+                <span class="text-base font-bold">{{ result }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-indigo-50 shadow-sm">
+            <h3 class="text-sm font-bold text-indigo-600 uppercase tracking-widest mb-3 italic">"The Magic Step" —
+              Methodology</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Our <strong>Random Forest AI</strong> analyzes 8 medical features from the Pima dataset. Since you
+              provided 3 inputs, the system intelligently <strong>imputed</strong> the remaining 5 values (Pregnancies,
+              Insulin, BMI, etc.) using dataset-derived averages (Mean Imputation) as detailed in our technical report.
+            </p>
+          </div>
+
+          <div class="p-2">
+            <h3 class="text-base font-bold text-slate-800 mb-2">Recommendations</h3>
+            <ul class="space-y-2">
+              {% if result == 'High Risk' %}
+              <li class="flex items-start gap-2 text-sm text-slate-600">
+                <span class="text-rose-500">●</span>
+                <span>High probability detected. Please consult a specialist immediately.</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm text-slate-600">
+                <span class="text-rose-500">●</span>
+                <span>Monitor blood sugar levels daily and avoid high-carb meals.</span>
+              </li>
+              {% else %}
+              <li class="flex items-start gap-2 text-sm text-slate-600">
+                <span class="text-emerald-500">●</span>
+                <span>Risk is low, but maintain regular physical activity and a balanced diet.</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm text-slate-600">
+                <span class="text-emerald-500">●</span>
+                <span>Schedule a routine check-up within the next 6 months.</span>
+              </li>
+              {% endif %}
+            </ul>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="{{ url_for('download_file', filename=report_file) }}"
+              class="flex-1 inline-flex items-center justify-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-xl font-bold hover:bg-slate-800 transition active:scale-95">
+              📄 Download Report
+            </a>
+
+            <a href="/"
+              class="flex-1 inline-flex items-center justify-center gap-2 bg-indigo-50 text-indigo-600 px-5 py-3 rounded-xl font-bold hover:bg-indigo-100 transition active:scale-95 border border-indigo-100">
+              New Prediction
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-8 text-[10px] text-slate-400 text-center uppercase tracking-widest border-t border-slate-100 pt-6">
+        Disclaimer: This AI tool is for preliminary screening only. Always seek professional medical advice.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // parse probability string like "82.34%" into 0-100
+    const probStr = "{{ probability or '' }}";
+    let pct = 0;
+    if (probStr) {
+      // Removes spaces
+      const cleaned = probStr.trim();
+      // If passed as "0.8234" or "82.34%"
+      if (cleaned.endsWith('%')) {
+        pct = parseFloat(cleaned.replace('%', ''));
+      } else {
+        // maybe 0.xx
+        const num = parseFloat(cleaned);
+        if (num <= 1) pct = Math.round(num * 100);
+        else pct = Math.round(num);
+      }
+    }
+    // update meter
+    const meterPath = document.getElementById('meterPath');
+    const meterPct = document.getElementById('meterPct');
+    const riskBadge = document.getElementById('riskBadge');
+
+    function setMeter(p) {
+      // stroke-dasharray: used to show progress — (p,100)
+      meterPath.setAttribute('stroke-dasharray', `${p},100`);
+      meterPct.textContent = p + '%';
+
+      const isHighRisk = "{{ result }}" === "High Risk";
+
+      if (isHighRisk) {
+        meterPath.setAttribute('stroke', '#ef4444'); // red
+        riskBadge.textContent = 'High Risk';
+        riskBadge.style.backgroundColor = '#ef4444';
+      } else {
+        // Low Risk - Always Green
+        meterPath.setAttribute('stroke', '#10b981'); // green
+        riskBadge.textContent = 'Low Risk';
+        riskBadge.style.backgroundColor = '#10b981';
+      }
+    }
+
+    // animate from 0 to pct
+    let cur = 0;
+    const step = Math.max(1, Math.round(pct / 40));
+    const anim = setInterval(() => {
+      if (cur >= pct) {
+        clearInterval(anim);
+        setMeter(pct);
+      } else {
+        cur += step;
+        setMeter(cur);
+      }
+    }, 10);
+  </script>
+</body>
+
+</html>
